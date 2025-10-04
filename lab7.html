@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <title>Task 7</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+        .top-bar {
+            padding: 6px;
+            width: 110px;
+        }
+        #countInput {
+            width: 100%;
+            font-size: 16px;
+            margin-bottom: 8px;
+            box-sizing: border-box;
+        }
+        .btn-row {
+            display: flex;
+            gap: 4px;
+        }
+        .btn-row button {
+            padding: 2px 8px;
+            box-sizing: border-box;
+            font-size: 13px;
+            flex: 1;
+        }
+        .canvas-area {
+            position: relative;
+            width: 100vw;
+            height: 80vh;
+            background: white;
+            overflow: hidden;
+        }
+        .triangle {
+            background: #2233ff;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            border: 1px solid black;
+            position: absolute;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <input id="countInput" type="text" value="1" />
+        <div class="btn-row">
+            <button onclick="draw('square')">Квадрат</button>
+            <button onclick="draw('triangle')">Треугольник</button>
+            <button onclick="draw('circle')">Круг</button>
+        </div>
+    </div>
+    <div class="canvas-area" id="canvasarea"></div>
+    <script>
+        const colors = {
+            square: '#ff2222',
+            triangle: '#2233ff',
+            circle: '#238823',
+            selected: '#ffef00'
+        };
+
+        function draw(type) {
+            const area = document.getElementById('canvasarea');
+            const count = Math.max(1, parseInt(document.getElementById('countInput').value) || 1);
+
+            for(let i=0; i<count; i++) {
+                const el = makeShape(type);
+                area.appendChild(el);
+            }
+        }
+
+        function randomInt(min, max) {
+            return Math.floor(Math.random()*(max-min+1))+min;
+        }
+
+        function makeShape(type) {
+            const el = document.createElement('div');
+            const left = randomInt(0, window.innerWidth-200);
+            const top = randomInt(40, window.innerHeight-200);
+
+            el.style.position = 'absolute';
+            el.style.left = left + 'px';
+            el.style.top = top + 'px';
+            el.style.border = '1px solid black';
+            el.style.opacity = '0.65';  
+
+            let size;
+
+            if(type==='square') {
+                size = randomInt(40, 200);
+                el.style.width = size + 'px';
+                el.style.height = size + 'px';
+                el.style.background = colors.square;
+            } else if(type==='circle') {
+                size = randomInt(40, 240);
+                el.style.width = size + 'px';
+                el.style.height = size + 'px';
+                el.style.borderRadius = (size/2) + 'px';
+                el.style.background = colors.circle;
+                el.classList.add('circle-shape');
+            } else if(type==='triangle') {
+                size = randomInt(40, 200);
+                el.className = 'triangle';
+                el.style.width = size + 'px';
+                el.style.height = size  + 'px';
+            }
+
+            el.ondblclick = () => el.remove();
+
+            el.onclick = () => {
+                document.querySelectorAll('#canvasarea > div').forEach(item => {
+                    if(item.classList.contains('triangle')) {
+                        item.style.background = colors.triangle;
+                    } else if(item.classList.contains('circle-shape')) {
+                        item.style.background = colors.circle;
+                    } else {
+                        item.style.background = colors.square;
+                    }
+                });
+                el.style.background = colors.selected;
+            };
+
+            return el;
+        }
+    </script>
+</body>
+</html>
